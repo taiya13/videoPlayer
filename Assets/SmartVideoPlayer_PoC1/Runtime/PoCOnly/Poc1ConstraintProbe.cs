@@ -38,20 +38,23 @@ namespace SmartVideoPlayer.Poc1
 
         /// <summary>
         /// B-3: VRCUrl.Get() は読めるか（同期・保存方針に影響）。
-        /// もし .Get() が未対応ならこのメソッドがコンパイルできない → その事実を記録して本ファイル削除。
+        /// 【既定で無効化】.Get() が未対応の環境だと U# コンパイルが失敗し、
+        /// プロジェクト全体が「program source not valid」になるため、既定ではコメントアウト。
+        /// 検証したいときだけ下のコメントを外す（外してコンパイルが通れば .Get() 可、通らなければ .Get() 不可）。
         /// </summary>
         public void ProbeGet()
         {
-            string b = "(bakedSample null)";
-            if (bakedSample != null) b = bakedSample.Get();
-            Log("baked.Get() = " + b);
-
-            if (urlInput != null)
-            {
-                VRCUrl u = urlInput.GetUrl();
-                string ig = (u == null) ? "(null)" : u.Get();
-                Log("input.Get() = " + ig);
-            }
+            Log("ProbeGet: 既定で無効。ソース内のコメントを外して .Get() の可否を検証してください");
+            // string b = "(bakedSample null)";
+            // if (bakedSample != null) b = bakedSample.Get();
+            // Log("baked.Get() = " + b);
+            //
+            // if (urlInput != null)
+            // {
+            //     VRCUrl u = urlInput.GetUrl();
+            //     string ig = (u == null) ? "(null)" : u.Get();
+            //     Log("input.Get() = " + ig);
+            // }
         }
 
         /// <summary>
