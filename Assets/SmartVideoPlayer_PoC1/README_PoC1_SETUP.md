@@ -30,6 +30,28 @@
 
 ---
 
+## 1.5 URLをコピペで入れる（カスタムインスペクタ）★おすすめ
+
+`CatalogStore`（`Poc1CatalogStore`）を選択すると、YamaPlayer 風の**URL貼り付け欄**が出ます。
+
+1. `CatalogStore` を選択。
+2. 「カタログ（再生実体）URL貼り付け」欄に **1行1URL**で貼り付け（任意で `URL | タイトル`）:
+   ```
+   https://www.youtube.com/watch?v=Hh9yZWeTmVM | The Beginning
+   https://www.youtube.com/watch?v=IGInsosP0Ac | Stand Out Fit In
+   https://youtu.be/6YZlFdTldzM | Clock Strikes
+   ```
+3. 任意で **MetaSource** 欄に `MetaSource` オブジェクトをドラッグ（表示メタJSONも同時生成される）。
+4. **「置き換えて取り込む」** を押す。
+   → URLから **videoId が自動抽出**され、`catalogUrls` と `catalogVideoIds` が自動で埋まります（手で並行配列を揃える必要なし）。
+
+> これで再生実体（VRCUrl）と表示メタ（JSON）が **同じ videoId で対応**します。MetaSource を指定していれば、カードにタイトルが出て、押すとそのまま再生されます。
+> **YouTubeを使うなら VideoPlayer は AVPro 版（VRCAVProVideoPlayer）推奨**。`Poc1VideoBackend` は基底型で受けるのでどちらでも動きます。
+
+> ⚠️ コンポーネントが「Program Source: None / program source reference is not valid」と出る場合は、UdonSharp のリンク切れです。その GameObject の U# コンポーネントを一度削除し、**「Add Component」からスクリプト名で足し直す**と自動でリンクされます（§2参照）。
+
+---
+
 ## 2. 手動セットアップ（確実版 / 約10分）
 
 ヒエラルキー:
