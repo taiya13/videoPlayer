@@ -72,7 +72,8 @@ namespace SmartVideoPlayer.Poc1
 
         public VRCUrl GetUrl(int index)
         {
-            if (index < 0 || index >= catalogUrls.Length) return VRCUrl.Empty;
+            // 範囲外は null（VRCUrl.Empty は環境により Udon 非対応のため使わない）
+            if (index < 0 || index >= catalogUrls.Length) return null;
             return catalogUrls[index];
         }
 
