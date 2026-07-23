@@ -55,7 +55,10 @@
 
 ### PoC-1: C1（PlayableRef / DisplayMeta 分離）が実際に成立するか  ★最優先(P0)
 
-> **検証シーンの詳細設計**: [poc/poc1-playableref-scene.md](./poc/poc1-playableref-scene.md)（シーン構成・GameObject・スクリプト・UI・シーケンス・ログ・流用/破棄の切り分けまで）
+> **検証シーンの詳細設計**: [poc/poc1-playableref-scene.md](./poc/poc1-playableref-scene.md)
+> **実装（Assetに置くだけ）**: [`Assets/SmartVideoPlayer_PoC1/`](../../Assets/SmartVideoPlayer_PoC1/) — [SETUP](../../Assets/SmartVideoPlayer_PoC1/README_PoC1_SETUP.md)
+> **結果レポート（記入用）**: [poc/poc1-verification-report.md](./poc/poc1-verification-report.md) ／ **流用・破棄一覧**: [poc/poc1-code-inventory.md](./poc/poc1-code-inventory.md)
+> **状態: 実装完了・実行待ち**（Unity/VRChat環境で Build & Test を実施 → 結果を反映）
 
 **目的**
 設計の背骨。「ダウンロードした表示メタ（DisplayMeta）」と「エディタ埋め込みの再生実体（baked `VRCUrl[]`）」を `videoId` で対応づけ、**実行時に選んだ項目を再生できる**ことを実証する。同時に、想定している制約（実行時に任意文字列から `VRCUrl` を生成できない）を実機で確定する。
@@ -269,7 +272,7 @@ Quest/Android で**どの機能が動き / 劣化し / 動かない**かを把�
 
 | ID | 実施日 | SDK版 | 結果(OK/NG/保留) | 実測値・メモ | 判断(確定/代替) |
 |----|-------|-------|------------------|-------------|-----------------|
-| PoC-1 |  |  |  |  |  |
+| PoC-1 | (実行待ち) |  | 実装完了/未実行 | Assets/SmartVideoPlayer_PoC1 | 実行後に記入 |
 | PoC-2 |  |  |  |  |  |
 | PoC-3 |  |  |  |  |  |
 | PoC-4 |  |  |  |  |  |

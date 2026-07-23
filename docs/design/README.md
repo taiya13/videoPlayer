@@ -8,6 +8,8 @@ VRChatで「動画・音楽を発見し続けられる」プレイヤーを作�
 - **[企画・設計書（本体）](./vrchat-smart-video-player-design.md)** — 下記10成果物すべてを収録
 - **[Phase0: 技術検証(PoC)計画](./phase0-poc.md)** — 実装前に設計の成立を実証する検証手順書
   - **[PoC-1 検証シーン設計](./poc/poc1-playableref-scene.md)** — PlayableRef/DisplayMeta分離の最小検証シーン
+    - 実装: [`Assets/SmartVideoPlayer_PoC1/`](../../Assets/SmartVideoPlayer_PoC1/)（Assetに置くだけで検証可能）
+    - [結果レポート(記入用)](./poc/poc1-verification-report.md) ／ [流用・破棄コード一覧](./poc/poc1-code-inventory.md)
 
 ## プロダクトビジョン
 
