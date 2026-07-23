@@ -55,6 +55,8 @@
 
 ### PoC-1: C1（PlayableRef / DisplayMeta 分離）が実際に成立するか  ★最優先(P0)
 
+> **検証シーンの詳細設計**: [poc/poc1-playableref-scene.md](./poc/poc1-playableref-scene.md)（シーン構成・GameObject・スクリプト・UI・シーケンス・ログ・流用/破棄の切り分けまで）
+
 **目的**
 設計の背骨。「ダウンロードした表示メタ（DisplayMeta）」と「エディタ埋め込みの再生実体（baked `VRCUrl[]`）」を `videoId` で対応づけ、**実行時に選んだ項目を再生できる**ことを実証する。同時に、想定している制約（実行時に任意文字列から `VRCUrl` を生成できない）を実機で確定する。
 
