@@ -9,58 +9,52 @@ using VRC.SDK3.Video.Components.Base;
 // PoC-1 : PlayableRef / DisplayMeta 分離の検証（単一スクリプト・最小構成）
 //
 // 証明すること:
-//   DisplayMeta(videoIdのみ・URLを持たない) と baked VRCUrl[](再生実体) を
-//   分離しても、videoId -> index -> VRCUrl の解決で正常に動画を再生できる。
+//   DisplayMeta(videoIdのみ) と baked VRCUrl[](再生実体) を分離しても、
+//   videoId -> index -> VRCUrl の解決で正常に動画を再生できる。
 //   カタログ未登録ID(VID_X)は必ず「再生不可」と判定される。
 //
-// UdonSharp互換性のための方針:
-//   - namespace なし / 1ファイル1クラス / ファイル名=クラス名 (Poc1Main)
-//   - Editor拡張なし / TMProなし / DataDictionaryなし / switchなし
-//   - public フィールド + 基本型配列 + for ループ + Debug.Log のみ
-//   - 動画プレイヤーは基底型 BaseVRCVideoPlayer で参照 (Unity/AVPro両対応)
+// ★重要な設置ルール（v3で追加）:
+//   このスクリプトは「動画プレイヤー(VRC AVPro/Unity Video)と同じGameObject」に
+//   置くこと。動画イベント(OnVideoStart等)は同一GameObjectにしか届かないため。
+//   さらに、そのGameObjectには Collider が必要（Interactのため。Cubeなら標準装備）。
+//
+// ★状態を "色" で報告（画面/音/ログが無くても結果が分かるように）:
+//   灰 = 待機 / 青 = 再生要求中 / 緑 = 再生開始成功 / 赤 = 再生エラー
+//   黄 = カタログ未登録(再生不可) / 白 = 解決OKだが再生条件不足(URL/Player未設定)
 // =====================================================================
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public class Poc1Main : UdonSharpBehaviour
 {
     [Header("== カタログ(再生実体) : エディタでURLを入力 ==")]
-    [Tooltip("再生できる実体。実行時に文字列から生成できないため、必ずエディタで入力する")]
     public VRCUrl[] catalogUrls;
-
-    [Tooltip("catalogUrls と同順・同数の videoId")]
     public string[] catalogVideoIds = new string[] { "VID_A", "VID_B", "VID_C" };
 
     [Header("== 表示メタ(DL相当・URLを持たない) ==")]
-    [Tooltip("VID_X はカタログ未登録 = 再生不可分岐の確認用")]
     public string[] displayVideoIds = new string[] { "VID_A", "VID_B", "VID_C", "VID_X" };
     public string[] displayTitles = new string[] { "Test A", "Test B", "Test C", "Mishuuroku X" };
 
     [Header("== 参照(任意) ==")]
-    [Tooltip("VRCUnityVideoPlayer または VRCAVProVideoPlayer をドラッグ。未設定なら解決テストのみ実行")]
     public BaseVRCVideoPlayer videoPlayer;
-
-    [Tooltip("画面内ログ(任意)。uGUIのTextをドラッグ。未設定ならConsoleのみ")]
     public Text logText;
 
     private int cursor = 0;
     private float loadStartTime = 0f;
     private bool timing = false;
+    private Renderer rend;
 
     void Start()
     {
+        rend = GetComponent<Renderer>();
+        SetColor(Color.gray); // 待機
+
         Log("==== PoC-1 start ====");
         Log("catalog: urls=" + CountUrls() + " ids=" + CountStrings(catalogVideoIds)
             + " / display: " + CountStrings(displayVideoIds));
-
-        if (CountUrls() != CountStrings(catalogVideoIds))
-        {
-            Log("WARN: catalogUrls と catalogVideoIds の数が一致していません");
-        }
-
         RunSelfTest();
-        Log("このオブジェクトをクリック(Interact)すると表示メタを順に再生します");
+        Log("Cubeをクリック(Interact)すると表示メタを順に再生。結果は色で確認:");
+        Log("  aoi=saisei-youkyuu midori=seikou aka=error kiiro=misaisei-fuka");
     }
 
-    // 再生を伴わない解決テスト。URL未設定・videoPlayer未設定でも動く。
     public void RunSelfTest()
     {
         Log("---- resolve self-test ----");
@@ -69,23 +63,13 @@ public class Poc1Main : UdonSharpBehaviour
         int n = CountStrings(displayVideoIds);
         for (int i = 0; i < n; i++)
         {
-            string id = displayVideoIds[i];
-            int idx = ResolveIndex(id);
-            if (idx >= 0)
-            {
-                found = found + 1;
-                Log("  " + id + " -> index " + idx);
-            }
-            else
-            {
-                notFound = notFound + 1;
-                Log("  " + id + " -> NOT FOUND (saisei fuka)");
-            }
+            int idx = ResolveIndex(displayVideoIds[i]);
+            if (idx >= 0) { found = found + 1; Log("  " + displayVideoIds[i] + " -> index " + idx); }
+            else { notFound = notFound + 1; Log("  " + displayVideoIds[i] + " -> NOT FOUND"); }
         }
         Log("self-test: resolved=" + found + " notFound=" + notFound + " (kitai: 3 / 1)");
     }
 
-    // クリックするたびに表示メタを1件ずつ処理(A -> B -> C -> X -> A ...)
     public override void Interact()
     {
         int n = CountStrings(displayVideoIds);
@@ -102,30 +86,27 @@ public class Poc1Main : UdonSharpBehaviour
         int idx = ResolveIndex(id);
         if (idx < 0)
         {
-            Log("NOT in catalog -> saisei fuka (you-harituke) [soutei doori]");
+            SetColor(Color.yellow); // カタログ未登録 = 再生不可
+            Log("NOT in catalog -> saisei fuka (soutei doori)");
             return;
         }
 
         Log("resolve OK -> index " + idx);
 
-        if (videoPlayer == null)
+        if (videoPlayer == null || idx >= CountUrls())
         {
-            Log("(videoPlayer mi-wariate: saisei skip)");
-            return;
-        }
-        if (idx >= CountUrls())
-        {
-            Log("(URL mi-nyuuryoku: saisei skip)");
+            SetColor(Color.white); // 解決はできたが再生条件不足
+            Log("(videoPlayer mi-wariate or URL mi-nyuuryoku: saisei skip)");
             return;
         }
 
+        SetColor(Color.blue); // 再生要求中
         loadStartTime = Time.time;
         timing = true;
         Log("PlayURL index " + idx);
         videoPlayer.PlayURL(catalogUrls[idx]);
     }
 
-    // videoId -> index。見つからなければ -1 (= カタログ外 = 再生不可)
     private int ResolveIndex(string videoId)
     {
         if (videoId == null) return -1;
@@ -138,8 +119,7 @@ public class Poc1Main : UdonSharpBehaviour
         return -1;
     }
 
-    // ---- video events (同じGameObjectのVideoPlayerからは自動で届く。
-    //      別GameObjectに置く場合はREADMEの手順で問題なし: 本PoCは同一GO推奨) ----
+    // ---- video events（このスクリプトと同じGameObjectのプレイヤーからのみ届く）----
 
     public override void OnVideoReady()
     {
@@ -148,31 +128,31 @@ public class Poc1Main : UdonSharpBehaviour
 
     public override void OnVideoStart()
     {
+        SetColor(Color.green); // 再生開始成功
         if (timing)
         {
-            float elapsed = Time.time - loadStartTime;
-            int ms = (int)(elapsed * 1000f);
+            int ms = (int)((Time.time - loadStartTime) * 1000f);
             timing = false;
             Log("VideoStart! elapsed=" + ms + "ms <<< SAISEI SEIKOU");
         }
-        else
-        {
-            Log("VideoStart");
-        }
+        else { Log("VideoStart"); }
     }
 
-    public override void OnVideoEnd()
-    {
-        Log("OnVideoEnd");
-    }
+    public override void OnVideoEnd() { Log("OnVideoEnd"); }
 
     public override void OnVideoError(VideoError videoError)
     {
+        SetColor(Color.red); // エラー
         timing = false;
         Log("VideoError: " + VideoErrorName(videoError));
     }
 
     // ---- helpers ----
+
+    private void SetColor(Color c)
+    {
+        if (rend != null) rend.material.color = c;
+    }
 
     private string VideoErrorName(VideoError e)
     {
@@ -183,24 +163,12 @@ public class Poc1Main : UdonSharpBehaviour
         return "Unknown";
     }
 
-    private int CountUrls()
-    {
-        if (catalogUrls == null) return 0;
-        return catalogUrls.Length;
-    }
-
-    private int CountStrings(string[] a)
-    {
-        if (a == null) return 0;
-        return a.Length;
-    }
+    private int CountUrls() { if (catalogUrls == null) return 0; return catalogUrls.Length; }
+    private int CountStrings(string[] a) { if (a == null) return 0; return a.Length; }
 
     private void Log(string message)
     {
         Debug.Log("[PoC1] " + message);
-        if (logText != null)
-        {
-            logText.text = logText.text + message + "\n";
-        }
+        if (logText != null) logText.text = logText.text + message + "\n";
     }
 }
