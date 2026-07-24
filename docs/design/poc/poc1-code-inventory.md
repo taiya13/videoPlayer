@@ -1,6 +1,12 @@
 # PoC-1 コード一覧: 流用 / 破棄
 
-> 実装: `Assets/SmartVideoPlayer_PoC1/`
+> **【v2で更新】** v1 実装（`Assets/SmartVideoPlayer_PoC1/`, 多クラス＋Editor拡張）は
+> UdonSharp の ProgramAsset 生成問題により**全ファイル削除済み**。
+> 現行実装は **`Assets/PoC1/Poc1Main.cs` 1本**（単一クラス・Editor拡張なし）。
+> - 流用対象: `Poc1Main` 内の `ResolveIndex`（線形探索・-1規約）と Video イベント配線 → 本実装 `CatalogService` / `BackendAdapter` へ
+> - 破棄対象: `Poc1Main` そのもの（PoC完了後）
+> 以下は v1 時点の記録（参考として保持）。
+
 > 方針: **ロジック（解決・イベント配線・分岐思想）は残し、データ・UI・プローブ・配線は捨てる。**
 
 ---

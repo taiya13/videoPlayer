@@ -1,9 +1,0 @@
-{
-  "schemaVersion": 1,
-  "items": [
-    { "videoId": "VID_A", "title": "テストA（カタログ収録）", "channel": "Ch1", "durationSec": 30 },
-    { "videoId": "VID_B", "title": "テストB（カタログ収録）", "channel": "Ch2", "durationSec": 45 },
-    { "videoId": "VID_C", "title": "テストC（カタログ収録）", "channel": "Ch1", "durationSec": 20 },
-    { "videoId": "VID_X", "title": "未収録X（貼付誘導の確認）", "channel": "Ch9", "durationSec": 60 }
-  ]
-}

@@ -56,9 +56,13 @@
 ### PoC-1: C1（PlayableRef / DisplayMeta 分離）が実際に成立するか  ★最優先(P0)
 
 > **検証シーンの詳細設計**: [poc/poc1-playableref-scene.md](./poc/poc1-playableref-scene.md)
-> **実装（Assetに置くだけ）**: [`Assets/SmartVideoPlayer_PoC1/`](../../Assets/SmartVideoPlayer_PoC1/) — [SETUP](../../Assets/SmartVideoPlayer_PoC1/README_PoC1_SETUP.md)
-> **結果レポート（記入用）**: [poc/poc1-verification-report.md](./poc/poc1-verification-report.md) ／ **流用・破棄一覧**: [poc/poc1-code-inventory.md](./poc/poc1-code-inventory.md)
-> **状態: 実装完了・実行待ち**（Unity/VRChat環境で Build & Test を実施 → 結果を反映）
+> **実装 v2（単一スクリプト版）**: [`Assets/PoC1/Poc1Main.cs`](../../Assets/PoC1/Poc1Main.cs) — [SETUP](../../Assets/PoC1/README_PoC1.md)
+> **結果レポート（記入用）**: [poc/poc1-verification-report.md](./poc/poc1-verification-report.md)
+> **状態: v2 再実装・実行待ち**
+> ※ v1（多クラス構成＋Editor拡張）は UdonSharp の ProgramAsset 生成問題
+> （`Unable to find valid U# program asset` / `NullReferenceException`）により撤回。
+> v2 は Editor拡張なし・namespace なし・単一クラス・基本構文のみで再構築（互換性最優先）。
+> 多クラス分割・EventBus・カスタムエディタ等の設計要素は **PoC成功後に本実装で**段階的に導入する。
 
 **目的**
 設計の背骨。「ダウンロードした表示メタ（DisplayMeta）」と「エディタ埋め込みの再生実体（baked `VRCUrl[]`）」を `videoId` で対応づけ、**実行時に選んだ項目を再生できる**ことを実証する。同時に、想定している制約（実行時に任意文字列から `VRCUrl` を生成できない）を実機で確定する。
